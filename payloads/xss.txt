@@ -1,3 +1,19 @@
-<script>alert(1)</script>
-'><script>alert(1)</script>
-" onmouseover=alert(1)
+# Test strings: a name, then a pattern. {m} becomes a random marker, different for each request.
+# They are harmless. A page is vulnerable if a tag named {m}t, an attribute named {m}a or a
+# javascript:{m} link appears in it, which can only happen if the input was treated as code.
+# Each one goes on a little after the part that matters, because some pages cut off the end.
+
+# Plain page text
+text      {m}<{m}t>{m}
+# Inside an attribute with double quotes, or with none
+attr-dq   {m}" {m}a="1
+# Inside an attribute with single quotes
+attr-sq   {m}' {m}a='1
+# Inside a script
+script    {m}</script><{m}t>{m}
+# Inside a comment
+comment   {m}--><{m}t>{m}
+# Inside a title, text box or style, where tags are ignored until it is closed
+raw-text  {m}</title></textarea></style><{m}t>{m}
+# At the start of a link
+link      javascript:{m}{m}

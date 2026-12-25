@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: normal, sanitize: "" }
+          - { name: memory errors, sanitize: "address,undefined" }
+          - { name: data races, sanitize: "thread" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install libcurl
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+      # setarch -R switches off address randomisation for these commands only. With it on, the race
+      # checker in GCC 13 can stop with "unexpected memory mapping" before any test has run.
+      - name: Build
+        run: |
+          cmake -B build -DCYBERSCAN_SANITIZE="${{ matrix.sanitize }}" -DCYBERSCAN_WERROR=ON
+          setarch -R cmake --build build -j "$(nproc)"
+      - name: Test
+        # The checkers normally exit with 1, which is also the scanner's code for "vulnerable".
+        env:
+          ASAN_OPTIONS: exitcode=99
+          UBSAN_OPTIONS: halt_on_error=1:exitcode=99
+          TSAN_OPTIONS: exitcode=99
+        run: setarch -R ctest --test-dir build --output-on-failure
+      - name: Accuracy on the labelled pages
+        if: matrix.sanitize == ''
+        run: python3 bench/run_bench.py build/cyberscan --accuracy-only

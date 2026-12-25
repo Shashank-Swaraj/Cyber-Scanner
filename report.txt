@@ -1,3 +1,0 @@
-[SAFE] https://shashankswaraj-portfolio.vercel.app/" onmouseover=alert(1)
-[SAFE] https://shashankswaraj-portfolio.vercel.app/<script>alert(1)</script>
-[SAFE] https://shashankswaraj-portfolio.vercel.app/'><script>alert(1)</script>

@@ -1,0 +1,3 @@
+# Linux line endings everywhere, on Windows too. With Windows endings every line of the probe
+# file ends in an invisible character, which once made the scanner send nothing at all.
+* text=auto eol=lf
